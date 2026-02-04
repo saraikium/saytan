@@ -4,14 +4,23 @@
 
 saytan provides types, interfaces, tests, and design documentation for common application concerns. The implementation is either provided or left for you (or your AI) to fill in. The types constrain the solution. The tests verify it. The DESIGN.md explains the intent.
 
+## Distribution
+
+Like shadcn. Users copy source files into their project. Dependencies are the user's responsibility. Only `@saytan/cli` is published to npm.
+
+**Monorepo:** Copy the package directory (e.g., `packages/db/`) into your monorepo with its own `package.json`.
+
+**Single repo:** Copy the `src/` files into your app (e.g., `src/lib/db/`). No `package.json` needed.
+
+## Documentation per package
+
+Each package has two docs:
+- `README.md` — User-facing. What deps to install, where to put the files, usage examples. Read this first.
+- `DESIGN.md` — The spec. Architecture, Effect patterns, implementation details. Read this to implement or understand the design.
+
 ## How to use saytan with AI
 
-Each package contains:
-- `DESIGN.md` — Purpose, scope, and full typed API surface. Start here.
-- `src/` — Type definitions, interfaces, and implementation (where it exists). Functions without implementation have full signatures, types, and docstrings.
-- Tests (when available) — The acceptance criteria. Implementation is correct when tests pass.
-
-To implement an unimplemented function: read the DESIGN.md for context, look at the function signature and docstring, check for related tests, then write the body.
+To implement an unimplemented function: read the README.md for context, read the DESIGN.md for the full spec, look at the function signature and docstring, check for related tests, then write the body.
 
 ## Stack
 
@@ -27,7 +36,7 @@ To implement an unimplemented function: read the DESIGN.md for context, look at 
 
 All packages are Effect-TS wrappers around specific concerns. Each works standalone.
 
-- `packages/core` — Foundation. Config, base errors, shared Effect utilities. Every other package depends on this.
+- `packages/core` — Foundation. Config, base errors, shared Effect utilities.
 - `packages/db` — Effect wrapper around Drizzle + PostgreSQL. Connection pooling, typed errors, transactions.
 - `packages/telemetry` — Effect wrapper around OpenTelemetry. Tracing, metrics, structured logging.
 - `packages/auth` — Authentication and authorization. Sessions, tokens, providers.
@@ -43,4 +52,6 @@ All packages are Effect-TS wrappers around specific concerns. Each works standal
 
 ## Detailed package documentation
 
-For each package, read `packages/<name>/DESIGN.md` for the full API surface and design decisions.
+For each package, read:
+1. `packages/<name>/README.md` — what to install, how to use it
+2. `packages/<name>/DESIGN.md` — full API surface, patterns, and design decisions

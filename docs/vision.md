@@ -24,6 +24,16 @@ Every new project starts the same way: pick a framework, wire up a database, set
 
 Like shadcn. The code lives in this repo. Users copy what they need into their project — manually or via the CLI (`bunx @saytan/cli add db`). The code becomes theirs. No runtime dependency on saytan. Only `@saytan/cli` is published to npm.
 
+Dependencies are the user's responsibility. Each package README.md lists exactly what to install.
+
+### Monorepo usage (recommended)
+
+Copy the package into your monorepo (e.g., `packages/db/`) with its own `package.json` and `tsconfig.json`. This is how the author uses saytan and the recommended setup for complex projects.
+
+### Single repo usage
+
+Copy the `src/` files into your app (e.g., `src/lib/db/`). No `package.json` needed — these are just source files alongside your app code. Since saytan is built on TanStack Start, the base directory structure is provided by the framework. Only add `package.json` files if you're using a monorepo.
+
 ## Stack
 
 ### Base layer (external, built on top of)
@@ -60,6 +70,9 @@ A package progresses through these stages. It is **usable at every stage.**
 
 **Stage 1: DESIGN.md**
 The minimum viable deliverable. Describes purpose, architecture, API surface, and implementation approach. A developer or AI can read this alone and build a working implementation from it. A package with only a well-written DESIGN.md is already consumable.
+
+**Stage 1b: README.md**
+User-facing documentation. What it does, what dependencies to install, where to put the files in your project, how to use it. This is what a human or AI reads first.
 
 **Stage 2: Types and interfaces**
 The spec in code. Function signatures with full docstrings, Effect service definitions, typed errors. Bodies are `throw new Error("not implemented")`. The types constrain what any implementation (human or AI) can do.
