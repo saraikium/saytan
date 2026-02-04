@@ -1,24 +1,28 @@
 # Vision
 
-saytan is an opinionated architecture for building production applications on JavaScript.
+saytan is an opinionated architecture for building production applications on JavaScript, designed for AI-assisted development.
 
-Most frameworks sell working code. saytan sells decisions. The types, contracts, file structure, and wiring between best-in-class libraries — that's the hard part everyone spends their first week on anyway. saytan provides that from day one.
+It provides the design, types, interfaces, and tests for common application concerns. The spec constrains AI into producing good code. Without it, AI generates whatever compiles. With it, AI generates code that fits a well-thought-out architecture.
 
-Every new project starts the same way: pick a framework, wire up a database, set up auth, add logging, configure tracing, figure out how these five great libraries actually work together. saytan eliminates that. You get a production-grade structure with the right tools already connected. Implementations exist where they exist. Where they don't, you fill in the function body — the signature, types, and context are already there.
-
-The framework matures over time. Gaps get filled as the author ships real production apps on it. An early adopter writes three function bodies today; six months later those ship as defaults and they just upgrade.
+Every new project starts the same way: pick a framework, wire up a database, set up auth, add logging, configure tracing, figure out how these five great libraries actually work together. saytan eliminates that. You get a production-grade structure with the right tools already connected. Point your AI at it and start building.
 
 ## Principles
 
 **Opinionated. Fully.** saytan picks tools and commits to them — all the way down to the infrastructure. TanStack Start. Drizzle. Effect-TS. OpenTelemetry. SST for deployment. Cloudflare for edge and real-time. PostgreSQL for data. No plugin systems for swapping ORMs. No adapter layers for alternative routers. No "bring your own cloud." The opinions come from real production use, not committee design.
 
-**Standalone packages.** Every `@saytan/*` package works on its own. `@saytan/db` should be useful to someone who never touches the rest of the framework. If someone likes one piece, they use one piece. Adoption happens bottom-up even though the framework is designed top-down.
+**AI-native.** Not "built with AI" — designed to be consumed by AI. The DESIGN.md explains intent. The types constrain the solution. The tests verify correctness. An AI with these three things produces production-grade code. Without them, it produces slop.
+
+**Standalone packages.** Every package works on its own. Copy the db package into any project — it doesn't need the rest of saytan. If someone likes one piece, they use one piece.
 
 **Production-first.** Nothing ships until it works in a real app. The author uses saytan in production. Features are driven by real needs, not hypothetical use cases.
 
 **Don't reinvent.** If a great library exists, use it. saytan adds value at the application layer — the glue, the defaults, the models, the config — not at the runtime or protocol level.
 
 **Built for one person, generalized when it makes sense.** Everything is built for the author's own needs first. If a piece becomes reusable — great, extract it into a package. But nothing gets built "just in case" someone else might want it.
+
+## Distribution
+
+Like shadcn. The code lives in this repo. Users copy what they need into their project — manually or via the CLI (`bunx @saytan/cli add db`). The code becomes theirs. No runtime dependency on saytan. Only `@saytan/cli` is published to npm.
 
 ## Stack
 
@@ -33,6 +37,7 @@ The framework matures over time. Gaps get filled as the author ships real produc
 | SST (Ion) | Deployment and infrastructure |
 | Cloudflare | Edge runtime, Durable Objects, app protection |
 | PostgreSQL | Database. The only supported database. |
+| Stripe | Payments |
 | SolidJS / React | UI (user's choice, TanStack abstracts this) |
 
 ### Infrastructure opinions
@@ -41,50 +46,44 @@ The framework matures over time. Gaps get filled as the author ships real produc
 - **SST for deployment.** Leverages the best of every cloud platform without vendor lock-in gymnastics.
 - **Cloudflare for edge/real-time.** Durable Objects for collaboration, Workers for edge logic, app protection for security. Use the platform's strengths directly instead of abstracting them away.
 
-### Application layer (what saytan builds)
-
-- Database setup, migrations, base models
-- Schema validation (Effect Schema)
-- Telemetry, tracing, structured logging
-- Auth (future)
-- Payments (future)
-- Long-running jobs (future)
-- Notifications (future)
-
-## Target
-
-saytan covers ~80% of use cases. The ones that match the author's work: SaaS products, internal tools, web applications with users, data, and integrations. It's not for static sites, CMSs, or highly specialized domains.
-
 ---
 
 # Development Methodology
 
 ## Design-first, implement last
 
-saytan is built top-down. We don't write code and figure out the design later. We design first, at every level:
+saytan is built top-down. We don't write code and figure out the design later. We design first, at every level.
 
-1. **Package level** — Define what the package does, what it exports, how it relates to other packages. Write a `DESIGN.md` in the package root.
-2. **Directory level** — Each directory has a clear purpose. The file structure communicates architecture.
-3. **File level** — Every file has a reason to exist. Define what it exports before writing the implementation.
-4. **Function/class/schema level** — Signatures, types, and docstrings are written first. The contract is the design. Implementation fills in the body.
+### Package maturity stages
 
-The skeleton *is* the product at first. Someone reading the codebase should understand the entire design from the types, signatures, and documentation alone — even before implementation exists.
+A package progresses through these stages. It is **usable at every stage.**
 
-### Why this matters
+**Stage 1: DESIGN.md**
+The minimum viable deliverable. Describes purpose, architecture, API surface, and implementation approach. A developer or AI can read this alone and build a working implementation from it. A package with only a well-written DESIGN.md is already consumable.
 
-- **AI can reason about it.** Well-structured, well-documented code with clear contracts is trivial for AI to implement. The hard part is design, not code.
-- **The structure is valuable on its own.** Even with `throw new Error("not implemented")` everywhere, the codebase communicates what a production app needs and how the pieces fit together.
-- **Implementation becomes mechanical.** When the function signature, types, docstring, and context are all defined, writing the body is the easy part.
+**Stage 2: Types and interfaces**
+The spec in code. Function signatures with full docstrings, Effect service definitions, typed errors. Bodies are `throw new Error("not implemented")`. The types constrain what any implementation (human or AI) can do.
+
+**Stage 3: Tests**
+Written against the types, before implementation. These are the acceptance criteria. When the tests pass, the implementation is correct.
+
+**Stage 4: Implementation**
+Fills in the function bodies. This is where AI does the heavy lifting, guided by the DESIGN.md, constrained by the types, verified by the tests.
+
+### Why this works
+
+The hard part of software is design, not code. AI is good at writing code. AI is bad at making architectural decisions. saytan provides the decisions. AI provides the code. Each does what it's good at.
 
 ### What this looks like in practice
 
 Each package contains a `DESIGN.md` that describes:
 - Purpose and scope
 - Public API surface (exports)
-- Dependencies on other `@saytan/*` packages
+- Dependencies on other packages
 - External library dependencies and why they were chosen
+- Implementation approach (how the wrapping/integration works)
 
-Source files are created with full type signatures and documentation before implementation. A function might look like this for days or weeks before the body is written:
+Source files are created with full type signatures and documentation before implementation:
 
 ```typescript
 /**
@@ -99,52 +98,34 @@ export function createDatabase(config: DatabaseConfig): DrizzleInstance {
 }
 ```
 
-That's not incomplete code. That's a design artifact. The implementation comes when it's needed.
+That's not incomplete code. That's a design artifact. An AI reading this function, its types, the DESIGN.md, and the test file can write the body in seconds.
 
 ---
 
-# v1 — 30-Day Scope
+# v1 Scope
 
-v1 is the smallest thing that's production-useful. It proves the stack works end-to-end and provides real value on the first `bun install`.
+v1 is about getting the glue layers right. Effect-TS wrappers around the core tools with proper error handling, resource management, and concurrency.
 
-## What v1 delivers
-
-### `@saytan/db`
-- Pre-configured Drizzle setup for PostgreSQL
-- Connection management with sensible defaults
-- Base models exported and ready to extend (users, sessions, etc.)
-- Migration tooling wired up
-
-### `@saytan/schema`
-- Effect Schema definitions matching the base DB models
-- Validation helpers for common patterns
-- Shared types between server and client
-
-### `@saytan/telemetry`
-- OpenTelemetry tracing pre-configured
-- Structured logging setup
-- Request/response tracing for TanStack Start
-- Database query tracing (Drizzle integration)
+## v1 packages (implementation priority)
 
 ### `@saytan/core`
-- Ties the above packages together
-- Configuration system
-- Framework initialization
+- Foundation layer, no `@saytan/*` dependencies
+- Configuration management
+- Base error types
+- Shared Effect utilities
 
-## What v1 does NOT include
+### `@saytan/db`
+- Effect wrapper around Drizzle + PostgreSQL
+- Connection pooling as an Effect resource
+- Typed errors for database operations
+- Transaction support
 
-- Auth (v2)
-- Payments (v2+)
-- Job queues (v2+)
-- Notifications (v2+)
-- UI components
-- CLI/scaffolding tool
-- SST deployment templates (v2 — get the libraries right first)
+### `@saytan/telemetry`
+- Effect wrapper around OpenTelemetry
+- Structured logging
+- Request/response tracing
+- Database query tracing
 
-## Success criteria
+## All packages (design phase)
 
-v1 is done when you can:
-1. `bun add @saytan/core` in a TanStack Start project
-2. Get a connected Postgres database with base models
-3. See traces and structured logs without configuration
-4. Validate request data with Effect Schemas that match your DB models
+All 13 packages exist in the monorepo with DESIGN.md files. Implementation priority is driven by what the author needs first for production use.

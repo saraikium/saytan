@@ -1,0 +1,23 @@
+{
+  "name": "@saytan/cli",
+  "version": "0.0.1",
+  "type": "module",
+  "bin": {
+    "saytan": "./dist/index.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "commander": "^13",
+    "picocolors": "^1"
+  },
+  "devDependencies": {
+    "tsup": "^8",
+    "typescript": "^5"
+  }
+}

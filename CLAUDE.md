@@ -4,14 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What is saytan?
 
-An opinionated architecture for building production applications on JavaScript. Most frameworks sell working code — saytan sells decisions. It provides the types, contracts, file structure, and wiring between best-in-class libraries. Where implementations exist, they work. Where they don't yet, you fill in the function body — the signature, types, and context are already there. The framework matures as gaps get filled through real production use.
+An opinionated architecture for building production applications on JavaScript, designed for AI-assisted development. It provides the design, types, interfaces, and tests — the spec that constrains AI into producing good code instead of generating whatever compiles.
 
 **Philosophy:**
 - Built for the author's own production use first. Generalize only when it makes sense.
 - Opinionated all the way down: TanStack Start, Drizzle, Effect-TS, SST, Cloudflare, PostgreSQL. No alternatives supported. Use it or don't.
-- Each package (`@saytan/*`) works standalone outside the framework.
+- Each package works standalone. Copy what you need.
 - Don't reinvent low-level primitives. Build on great libraries. Add value at the application layer.
-- Build top-down: design first, implement last.
+
+**Distribution model:** Like shadcn. Code lives in this repo. Users copy what they need into their project (manually or via `@saytan/cli`). The code becomes theirs. Only `@saytan/cli` is published to npm.
 
 **Base layer (not built by us, built on top of):**
 - TanStack Start — full-stack framework (supports both SolidJS and React)
@@ -22,22 +23,18 @@ An opinionated architecture for building production applications on JavaScript. 
 - Cloudflare — edge runtime, Durable Objects, app protection
 - SolidJS or React — UI (user's choice, TanStack abstracts this)
 
-**Application layer (what saytan provides):**
-- Pre-configured database setup, models, and schemas
-- Telemetry, tracing, and logging out of the box
-- Auth, payments, long-running jobs, notifications (future)
-
 ## Development Methodology
 
-**Design-first.** We design packages top-down before writing implementation:
-1. Package purpose and scope (`DESIGN.md` in each package)
-2. Directory structure — every directory has a clear reason
-3. File-level exports defined before implementation
-4. Function signatures, types, and docstrings written first — bodies filled in last
+**Design-first, implement last.** The progression for every package:
 
-A function with a full signature, types, and docstring but `throw new Error("not implemented")` as the body is a **design artifact**, not incomplete code. Implementation happens when it's needed.
+1. **DESIGN.md** — The minimum viable deliverable. Describes purpose, architecture, API surface, and implementation approach. A package with only a DESIGN.md is already consumable — someone (or an AI) can read it and implement from it.
+2. **Types and interfaces** — The spec in code. Function signatures, error types, service definitions. Full docstrings. Bodies are `throw new Error("not implemented")`.
+3. **Tests** — Written against the types, before implementation. The acceptance criteria.
+4. **Implementation** — Fills in the function bodies. AI does this, guided by the types and tests.
 
-See `docs/vision.md` for the full vision, stack decisions, and v1 roadmap.
+A package is usable at every stage. The DESIGN.md alone gives an AI enough context to generate an implementation. Types and tests make that implementation correct.
+
+See `docs/vision.md` for the full vision and stack decisions.
 
 ## Build & Development Commands
 
@@ -48,29 +45,19 @@ bun run dev              # Watch mode for all packages
 bun run typecheck        # Type check all packages
 bun run lint             # Lint all packages
 bun run clean            # Remove dist/ and node_modules
-
-# Package-specific (from packages/core/)
-bun run build            # Build with tsup
-bun run dev              # Watch build
-bun run typecheck        # tsc --noEmit
 ```
 
 ## Publishing
 
-Packages are published to both npm and JSR. Version must be updated in both `package.json` and `jsr.json` (use `bunx bumpp` to sync). See `docs/publishing.md` for full details.
-
-```bash
-cd packages/core
-npm publish --access public   # npm (build first)
-bunx jsr publish              # JSR (publishes from TS source, no build needed)
-```
+Only `@saytan/cli` is published to npm. All other packages are source code that users copy into their projects.
 
 ## Architecture
 
 **Monorepo** using Bun workspaces (`packages/*`) with Turbo for task orchestration.
 
 **Packages:**
-- `@saytan/core` — Foundation. Config, base errors, shared Effect utilities. No `@saytan/*` deps.
+- `@saytan/cli` — Published to npm. Adds packages to user projects (like shadcn).
+- `@saytan/core` — Foundation. Config, base errors, shared Effect utilities.
 - `@saytan/db` — Effect wrapper around Drizzle + PostgreSQL
 - `@saytan/telemetry` — Effect wrapper around OpenTelemetry
 - `@saytan/auth` — Authentication and authorization
@@ -92,5 +79,6 @@ bunx jsr publish              # JSR (publishes from TS source, no build needed)
 - ESM-only (`"type": "module"`) — no CJS output
 - Bun is the package manager (v1.3.8) — use `bun` not `npm`/`yarn`/`pnpm` for installs and scripts
 - New packages go in `packages/` and are automatically picked up by workspaces
-- Standalone-first: every `@saytan/*` package must work independently, outside the framework
-- Every package has a `DESIGN.md` describing its purpose, public API, and dependencies
+- Every package has a `DESIGN.md` — this is the first and most important file
+- Types and tests come before implementation
+- AI fills in implementation, guided by the spec (DESIGN.md + types + tests)

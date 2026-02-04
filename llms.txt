@@ -1,0 +1,46 @@
+# saytan
+
+> An opinionated architecture for building production JavaScript applications. Designed for AI-assisted development.
+
+saytan provides types, interfaces, tests, and design documentation for common application concerns. The implementation is either provided or left for you (or your AI) to fill in. The types constrain the solution. The tests verify it. The DESIGN.md explains the intent.
+
+## How to use saytan with AI
+
+Each package contains:
+- `DESIGN.md` — Purpose, scope, and full typed API surface. Start here.
+- `src/` — Type definitions, interfaces, and implementation (where it exists). Functions without implementation have full signatures, types, and docstrings.
+- Tests (when available) — The acceptance criteria. Implementation is correct when tests pass.
+
+To implement an unimplemented function: read the DESIGN.md for context, look at the function signature and docstring, check for related tests, then write the body.
+
+## Stack
+
+- TanStack Start (full-stack framework, supports SolidJS and React)
+- Effect-TS (type-safe error handling, services, concurrency)
+- Drizzle ORM (PostgreSQL only)
+- OpenTelemetry (tracing, metrics, logging)
+- SST (deployment infrastructure)
+- Cloudflare (edge runtime, Durable Objects, app protection)
+- Stripe (payments)
+
+## Packages
+
+All packages are Effect-TS wrappers around specific concerns. Each works standalone.
+
+- `packages/core` — Foundation. Config, base errors, shared Effect utilities. Every other package depends on this.
+- `packages/db` — Effect wrapper around Drizzle + PostgreSQL. Connection pooling, typed errors, transactions.
+- `packages/telemetry` — Effect wrapper around OpenTelemetry. Tracing, metrics, structured logging.
+- `packages/auth` — Authentication and authorization. Sessions, tokens, providers.
+- `packages/storage` — Object storage (S3 / Cloudflare R2). Uploads, downloads, presigned URLs.
+- `packages/email` — Transactional email. Send, batch, templates.
+- `packages/queue` — Background jobs and scheduled tasks. Enqueue, retry, cron.
+- `packages/cache` — Key-value caching (Redis / Cloudflare KV). TTL, invalidation patterns.
+- `packages/payments` — Stripe wrapper. Subscriptions, charges, webhooks.
+- `packages/realtime` — Real-time via Cloudflare Durable Objects. Rooms, WebSockets, shared state.
+- `packages/notifications` — Multi-channel notification delivery. Email, push, in-app, SMS.
+- `packages/infra` — SST deployment infrastructure. Pre-built components for deploying saytan apps.
+- `packages/cli` — CLI tool for adding packages to your project (the only published npm package).
+
+## Detailed package documentation
+
+For each package, read `packages/<name>/DESIGN.md` for the full API surface and design decisions.
