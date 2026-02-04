@@ -7,5 +7,5 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   treeshake: true,
-  external: ["solid-js", "effect", "@tanstack/solid-router"],
+  external: ["effect"],
 });
